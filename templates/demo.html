@@ -1,0 +1,414 @@
+{% extends "base.html" %}
+
+{% block title %}Démonstration - Système de Diagnostic Médical{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1>
+                <i class="fas fa-play-circle me-2 text-primary"></i>
+                Démonstration du Système
+            </h1>
+            <p class="lead text-muted">
+                Découvrez les capacités du système avec des cas cliniques prédéfinis
+            </p>
+        </div>
+    </div>
+
+    <!-- Demo Cases -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-stethoscope me-2"></i>
+                        Cas Cliniques de Démonstration
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="demo-cases-content">
+                        <div class="text-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Chargement...</span>
+                            </div>
+                            <p class="mt-2">Chargement des cas cliniques...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demo Results -->
+    <div id="demo-results" class="row" style="display: none;">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Résultats de l'Analyse
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="demo-results-content">
+                        <!-- Results will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Status -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Statut du Modèle:</strong>
+                        <span id="model-status-demo">Vérification...</span>
+                    </div>
+                    <button id="load-model-btn" class="btn btn-primary btn-sm" style="display: none;">
+                        <i class="fas fa-download me-1"></i>Charger le Modèle
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analysis Modal -->
+<div class="modal fade" id="analysisModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-microscope me-2"></i>
+                    Analyse en Cours
+                </h5>
+            </div>
+            <div class="modal-body text-center py-5">
+                <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Analyse...</span>
+                </div>
+                <h5>Analyse des symptômes en cours...</h5>
+                <p class="text-muted">Le système d'IA analyse les symptômes et recherche les maladies correspondantes.</p>
+                <div class="progress mt-3">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         role="progressbar" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+$(document).ready(function() {
+    checkModelStatus();
+    loadDemoCases();
+    
+    $('#load-model-btn').click(function() {
+        loadModel();
+    });
+});
+
+function checkModelStatus() {
+    $.get('/api/model_status')
+        .done(function(data) {
+            if (data.loaded) {
+                $('#model-status-demo').html('<span class="text-success"><i class="fas fa-check me-1"></i>Modèle prêt</span>');
+                $('#load-model-btn').hide();
+            } else if (data.error) {
+                $('#model-status-demo').html('<span class="text-danger"><i class="fas fa-times me-1"></i>Erreur de chargement</span>');
+                $('#load-model-btn').show();
+            } else {
+                $('#model-status-demo').html(`<span class="text-warning"><i class="fas fa-spinner fa-spin me-1"></i>Chargement... ${data.progress}%</span>`);
+                setTimeout(checkModelStatus, 1000);
+            }
+        })
+        .fail(function() {
+            $('#model-status-demo').html('<span class="text-danger"><i class="fas fa-times me-1"></i>Erreur de connexion</span>');
+            $('#load-model-btn').show();
+        });
+}
+
+function loadModel() {
+    $('#load-model-btn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i>Chargement...');
+    
+    $.post('/api/load_model')
+        .done(function() {
+            checkModelStatus();
+        })
+        .fail(function() {
+            $('#load-model-btn').prop('disabled', false).html('<i class="fas fa-download me-1"></i>Charger le Modèle');
+            showError('Erreur lors du démarrage du chargement du modèle');
+        });
+}
+
+function loadDemoCases() {
+    $.get('/api/demo_cases')
+        .done(function(data) {
+            displayDemoCases(data.cases);
+        })
+        .fail(function() {
+            $('#demo-cases-content').html(`
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Erreur lors du chargement des cas cliniques
+                </div>
+            `);
+        });
+}
+
+function displayDemoCases(cases) {
+    let html = '<div class="row">';
+    
+    cases.forEach((caseData, index) => {
+        html += `
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 demo-case-card" data-case-id="${caseData.id}">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-user-injured me-2 text-primary"></i>
+                            ${caseData.name}
+                        </h5>
+                        <p class="card-text text-muted">${caseData.description}</p>
+                        
+                        <h6 class="mt-3">Symptômes:</h6>
+                        <ul class="list-unstyled">
+        `;
+        
+        caseData.symptoms.slice(0, 4).forEach(symptom => {
+            html += `<li><i class="fas fa-dot-circle me-2 text-warning"></i>${symptom}</li>`;
+        });
+        
+        if (caseData.symptoms.length > 4) {
+            html += `<li class="text-muted"><i class="fas fa-ellipsis-h me-2"></i>et ${caseData.symptoms.length - 4} autres...</li>`;
+        }
+        
+        html += `
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-primary w-100 analyze-case-btn" data-case-id="${caseData.id}">
+                            <i class="fas fa-search me-2"></i>Analyser ce Cas
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    $('#demo-cases-content').html(html);
+    
+    // Event listeners
+    $('.analyze-case-btn').click(function() {
+        const caseId = $(this).data('case-id');
+        analyzeCase(caseId, cases);
+    });
+    
+    $('.demo-case-card').hover(
+        function() { $(this).addClass('shadow-lg'); },
+        function() { $(this).removeClass('shadow-lg'); }
+    );
+}
+
+function analyzeCase(caseId, cases) {
+    // Vérifier si le modèle est chargé
+    $.get('/api/model_status')
+        .done(function(data) {
+            if (!data.loaded) {
+                showError('Le modèle n\'est pas encore chargé. Veuillez attendre ou cliquer sur "Charger le Modèle".');
+                return;
+            }
+            
+            const caseData = cases.find(c => c.id === caseId);
+            if (!caseData) {
+                showError('Cas clinique non trouvé');
+                return;
+            }
+            
+            // Afficher le modal d'analyse
+            $('#analysisModal').modal('show');
+            
+            // Analyser les symptômes
+            $.ajax({
+                url: '/api/predict',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({symptoms: caseData.symptoms}),
+                success: function(result) {
+                    $('#analysisModal').modal('hide');
+                    displayDemoResults(caseData, result.predictions);
+                },
+                error: function(xhr) {
+                    $('#analysisModal').modal('hide');
+                    const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erreur inconnue';
+                    showError('Erreur lors de l\'analyse: ' + error);
+                }
+            });
+        })
+        .fail(function() {
+            showError('Erreur de connexion au serveur');
+        });
+}
+
+function displayDemoResults(caseData, predictions) {
+    let html = `
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h5><i class="fas fa-user-injured me-2"></i>${caseData.name}</h5>
+                <p class="text-muted">${caseData.description}</p>
+                
+                <h6>Symptômes analysés:</h6>
+                <div class="bg-light p-3 rounded">
+    `;
+    
+    caseData.symptoms.forEach(symptom => {
+        html += `<span class="badge bg-secondary me-1 mb-1">${symptom}</span>`;
+    });
+    
+    html += `
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h5><i class="fas fa-chart-bar me-2"></i>Résultats de l'Analyse</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Rang</th>
+                                <th>Maladie</th>
+                                <th>Probabilité</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+    `;
+    
+    predictions.slice(0, 5).forEach((pred, index) => {
+        const percentage = (pred.probabilite * 100).toFixed(1);
+        const badgeClass = index === 0 ? 'bg-success' : index === 1 ? 'bg-warning' : 'bg-secondary';
+        
+        html += `
+            <tr>
+                <td><span class="badge ${badgeClass}">${index + 1}</span></td>
+                <td><strong>${pred.maladie}</strong></td>
+                <td>
+                    <div class="progress" style="height: 15px;">
+                        <div class="progress-bar" role="progressbar" style="width: ${percentage}%">
+                            ${percentage}%
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Ajouter les analyses recommandées pour la maladie la plus probable
+    if (predictions.length > 0) {
+        const topDisease = predictions[0].maladie;
+        html += `
+            <div class="row">
+                <div class="col-12">
+                    <h5><i class="fas fa-flask me-2"></i>Analyses Recommandées pour: ${topDisease}</h5>
+                    <div id="demo-analyses-${caseData.id}" class="bg-light p-3 rounded">
+                        <div class="text-center">
+                            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                            <span class="ms-2">Chargement des analyses...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Charger les analyses recommandées
+        setTimeout(() => {
+            loadDemoAnalyses(topDisease, caseData.id);
+        }, 500);
+    }
+    
+    $('#demo-results-content').html(html);
+    $('#demo-results').show();
+    
+    // Scroll vers les résultats
+    $('html, body').animate({
+        scrollTop: $('#demo-results').offset().top - 100
+    }, 500);
+}
+
+function loadDemoAnalyses(disease, caseId) {
+    $.get(`/api/analyses/${encodeURIComponent(disease)}`)
+        .done(function(data) {
+            const html = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-vial me-2"></i>Analyses:</h6>
+                        <p class="small">${data.analyses}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-chart-line me-2"></i>Résultats Attendus:</h6>
+                        <p class="small">${data.resultats_attendus}</p>
+                    </div>
+                </div>
+            `;
+            $(`#demo-analyses-${caseId}`).html(html);
+        })
+        .fail(function() {
+            $(`#demo-analyses-${caseId}`).html(`
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Analyses non disponibles pour cette maladie
+                </div>
+            `);
+        });
+}
+
+function showError(message) {
+    const alertHtml = `
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    $('.container').prepend(alertHtml);
+    
+    setTimeout(() => {
+        $('.alert-danger').fadeOut();
+    }, 5000);
+}
+</script>
+
+<style>
+.demo-case-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.demo-case-card:hover {
+    transform: translateY(-5px);
+}
+
+.progress {
+    height: 15px;
+}
+
+.badge {
+    font-size: 0.8em;
+}
+</style>
+{% endblock %}

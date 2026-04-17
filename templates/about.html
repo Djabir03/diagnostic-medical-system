@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+
+{% block title %}À propos - Système de Diagnostic Médical{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1>
+                <i class="fas fa-info-circle me-2 text-primary"></i>
+                À propos du Système
+            </h1>
+            <p class="lead text-muted">
+                Découvrez les détails techniques et les capacités de notre système d'aide au diagnostic médical
+            </p>
+        </div>
+    </div>
+
+    <!-- System Overview -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>
+                        Vue d'Ensemble du Système
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <p class="lead">
+                                Ce système d'aide au diagnostic médical utilise l'intelligence artificielle 
+                                pour analyser les symptômes des patients et suggérer des diagnostics probables.
+                            </p>
+                            <p>
+                                Développé avec des algorithmes de Machine Learning avancés, le système 
+                                s'appuie sur une base de données de <strong>106 maladies</strong> avec 
+                                leurs symptômes caractéristiques et les analyses médicales recommandées.
+                            </p>
+                            <p>
+                                L'objectif est d'assister les professionnels de santé dans leur processus 
+                                de diagnostic en fournissant des suggestions basées sur l'analyse automatisée 
+                                des symptômes présentés par les patients.
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="bg-light p-4 rounded">
+                                <i class="fas fa-brain fa-4x text-primary mb-3"></i>
+                                <h5>Intelligence Artificielle</h5>
+                                <p class="small text-muted">Algorithmes ML avancés</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technical Specifications -->
+    <div class="row mb-5">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-microchip me-2"></i>
+                        Spécifications Techniques
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Algorithme:</strong> Random Forest Classifier
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Vectorisation:</strong> TF-IDF (Term Frequency-Inverse Document Frequency)
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Précision:</strong> 96.9%
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Base de données:</strong> 106 maladies
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Symptômes:</strong> 9 par maladie en moyenne
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Langage:</strong> Python 3.7+
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Framework Web:</strong> Flask
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Performance et Métriques
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="metric-box">
+                                <h3 class="text-primary">96.9%</h3>
+                                <p class="small text-muted">Précision du Modèle</p>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="metric-box">
+                                <h3 class="text-success">106</h3>
+                                <p class="small text-muted">Maladies Répertoriées</p>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="metric-box">
+                                <h3 class="text-warning">~300</h3>
+                                <p class="small text-muted">Échantillons d'Entraînement</p>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="metric-box">
+                                <h3 class="text-info">1000</h3>
+                                <p class="small text-muted">Caractéristiques TF-IDF</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How it Works -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="fas fa-cog me-2"></i>
+                        Comment ça Fonctionne
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center mb-4">
+                            <div class="process-step">
+                                <div class="step-number bg-primary text-white">1</div>
+                                <h6>Saisie des Symptômes</h6>
+                                <p class="small text-muted">
+                                    L'utilisateur saisit les symptômes observés chez le patient
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-4">
+                            <div class="process-step">
+                                <div class="step-number bg-success text-white">2</div>
+                                <h6>Vectorisation TF-IDF</h6>
+                                <p class="small text-muted">
+                                    Les symptômes sont transformés en vecteurs numériques
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-4">
+                            <div class="process-step">
+                                <div class="step-number bg-warning text-white">3</div>
+                                <h6>Classification ML</h6>
+                                <p class="small text-muted">
+                                    Le modèle Random Forest prédit les maladies probables
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-4">
+                            <div class="process-step">
+                                <div class="step-number bg-info text-white">4</div>
+                                <h6>Résultats et Analyses</h6>
+                                <p class="small text-muted">
+                                    Affichage des diagnostics et recommandations d'analyses
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-star me-2"></i>
+                        Fonctionnalités Avancées
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-robot me-2 text-primary"></i>Intelligence Artificielle</h6>
+                            <ul>
+                                <li>Algorithme Random Forest avec 100 arbres de décision</li>
+                                <li>Gestion automatique du déséquilibre des classes</li>
+                                <li>Augmentation des données pour améliorer l'entraînement</li>
+                            </ul>
+                            
+                            <h6><i class="fas fa-search me-2 text-success"></i>Analyse Avancée</h6>
+                            <ul>
+                                <li>Vectorisation TF-IDF des symptômes</li>
+                                <li>Scores de probabilité pour chaque diagnostic</li>
+                                <li>Système de confirmation basé sur les résultats d'analyses</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-flask me-2 text-warning"></i>Recommandations Médicales</h6>
+                            <ul>
+                                <li>Base de données complète d'analyses biologiques</li>
+                                <li>Résultats attendus pour chaque analyse</li>
+                                <li>Suggestions d'examens complémentaires</li>
+                            </ul>
+                            
+                            <h6><i class="fas fa-file-alt me-2 text-info"></i>Rapports Détaillés</h6>
+                            <ul>
+                                <li>Génération automatique de rapports complets</li>
+                                <li>Historique des symptômes et analyses</li>
+                                <li>Export et impression des rapports</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Limitations and Warnings -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="alert alert-warning border-warning">
+                <h5 class="alert-heading">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Limitations et Avertissements Importants
+                </h5>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Limitations Techniques:</h6>
+                        <ul class="mb-0">
+                            <li>Base de données limitée à 106 maladies</li>
+                            <li>Précision dépendante de la qualité des symptômes saisis</li>
+                            <li>Système d'aide uniquement, pas de diagnostic automatique</li>
+                            <li>Nécessite une validation par un professionnel de santé</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Avertissements Médicaux:</h6>
+                        <ul class="mb-0">
+                            <li><strong>Ne remplace pas</strong> l'expertise médicale professionnelle</li>
+                            <li>Les résultats doivent être <strong>validés par un médecin</strong></li>
+                            <li>Ne pas utiliser pour des décisions critiques sans supervision</li>
+                            <li>Outil d'assistance et de formation uniquement</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technology Stack -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-layer-group me-2"></i>
+                        Stack Technologique
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6><i class="fab fa-python me-2 text-primary"></i>Backend</h6>
+                            <ul class="list-unstyled">
+                                <li>• Python 3.7+</li>
+                                <li>• Flask (Framework Web)</li>
+                                <li>• Scikit-learn (Machine Learning)</li>
+                                <li>• Pandas & NumPy (Données)</li>
+                                <li>• Joblib (Sérialisation)</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fab fa-html5 me-2 text-warning"></i>Frontend</h6>
+                            <ul class="list-unstyled">
+                                <li>• HTML5 & CSS3</li>
+                                <li>• Bootstrap 5</li>
+                                <li>• JavaScript (jQuery)</li>
+                                <li>• Font Awesome (Icônes)</li>
+                                <li>• Interface Responsive</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-database me-2 text-success"></i>Données</h6>
+                            <ul class="list-unstyled">
+                                <li>• Fichiers CSV</li>
+                                <li>• 106 maladies répertoriées</li>
+                                <li>• Symptômes détaillés</li>
+                                <li>• Analyses biologiques</li>
+                                <li>• Résultats attendus</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact and Support -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h4>
+                        <i class="fas fa-heart me-2 text-danger"></i>
+                        Développé pour l'Amélioration des Soins de Santé
+                    </h4>
+                    <p class="lead mb-0">
+                        Ce système a été conçu dans le but d'assister les professionnels de santé 
+                        et d'améliorer la qualité des diagnostics médicaux grâce à l'intelligence artificielle.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.metric-box {
+    padding: 15px;
+    border-radius: 8px;
+    background: #f8f9fa;
+}
+
+.metric-box h3 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.process-step {
+    padding: 20px 10px;
+}
+
+.step-number {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 0 auto 15px;
+}
+
+.card {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border: none;
+}
+
+.card-header {
+    border-bottom: none;
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    border-color: #ffeaa7;
+}
+</style>
+{% endblock %}

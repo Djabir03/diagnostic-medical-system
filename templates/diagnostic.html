@@ -1,0 +1,1357 @@
+{% extends "base.html" %}
+
+{% block title %}Diagnostic - Système de Diagnostic Médical{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1>
+                    <i class="fas fa-user-md me-2 text-primary"></i>
+                    Diagnostic Médical
+                </h1>
+                <div id="model-status" class="badge bg-secondary">
+                    <i class="fas fa-spinner fa-spin me-1"></i>
+                    Chargement du modèle...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Loading Progress -->
+    <div id="loading-section" class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-cog me-2"></i>Initialisation du Système
+                    </h5>
+                    <div class="progress mb-3">
+                        <div id="loading-progress" class="progress-bar progress-bar-striped progress-bar-animated" 
+                             role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <p id="loading-text" class="text-muted mb-0">Préparation du système...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Diagnostic Interface -->
+    <div id="diagnostic-interface" style="display: none;">
+        
+        <!-- Step 1: Symptom Input -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-edit me-2"></i>
+                            Étape 1: Saisie des Symptômes
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="symptoms-input" class="form-label">
+                                Entrez les symptômes du patient (un par ligne):
+                            </label>
+                            <div class="position-relative">
+                                <textarea id="symptoms-input" class="form-control" rows="6" 
+                                          placeholder="Commencez à taper un symptôme...&#10;Exemple:&#10;fièvre élevée&#10;céphalées intenses&#10;nausées&#10;fatigue"></textarea>
+                                <div id="symptoms-suggestions" class="suggestions-dropdown" style="display: none;">
+                                    <!-- Suggestions will appear here -->
+                                </div>
+                            </div>
+                            <small class="form-text text-muted">
+                                <i class="fas fa-lightbulb me-1"></i>
+                                Tapez au moins 2 caractères pour voir les suggestions de symptômes
+                            </small>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <button id="analyze-btn" class="btn btn-primary me-2">
+                                    <i class="fas fa-search me-2"></i>Analyser les Symptômes
+                                </button>
+                                <button id="analyze-fast-btn" class="btn btn-success me-2">
+                                    <i class="fas fa-bolt me-2"></i>Analyse Rapide
+                                </button>
+                            </div>
+                            <button id="clear-symptoms" class="btn btn-outline-secondary">
+                                <i class="fas fa-trash me-2"></i>Effacer
+                            </button>
+                        </div>
+                        <small class="form-text text-muted mt-2">
+                            <i class="fas fa-info-circle me-1"></i>
+                            <strong>Analyse Rapide:</strong> Utilise des optimisations pour une réponse plus rapide (mode approximatif)
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Disease Predictions -->
+        <div id="predictions-section" class="row mb-4" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list-ol me-2"></i>
+                            Étape 2: Maladies Probables
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="predictions-content">
+                            <!-- Predictions will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Recommended Analyses -->
+        <div id="analyses-section" class="row mb-4" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-flask me-2"></i>
+                            Étape 3: Analyses Recommandées
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="analyses-content">
+                            <!-- Analyses will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3.5: Complementary Examinations -->
+        <div id="complementary-exams-section" class="row mb-4" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-stethoscope me-2"></i>
+                            Suggestions d'Examens Complémentaires
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <button id="get-complementary-exams-btn" class="btn btn-info me-2">
+                                    <i class="fas fa-search-plus me-2"></i>Suggérer des Examens
+                                </button>
+                                <button id="toggle-exam-view-btn" class="btn btn-outline-info" style="display: none;">
+                                    <i class="fas fa-exchange-alt me-2"></i>Changer la Vue
+                                </button>
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Basé sur les symptômes et maladies probables
+                            </small>
+                        </div>
+                        
+                        <!-- Onglets pour les différentes vues -->
+                        <ul class="nav nav-tabs" id="exam-tabs" style="display: none;">
+                            <li class="nav-item">
+                                <a class="nav-link active" id="category-tab" data-bs-toggle="tab" href="#category-view">
+                                    <i class="fas fa-layer-group me-1"></i>Par Catégorie
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="priority-tab" data-bs-toggle="tab" href="#priority-view">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>Par Priorité
+                                </a>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content mt-3" id="exam-content">
+                            <div class="tab-pane fade show active" id="category-view">
+                                <div id="exams-by-category">
+                                    <!-- Examens par catégorie -->
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="priority-view">
+                                <div id="exams-by-priority">
+                                    <!-- Examens par priorité -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: Analysis Results Input -->
+        <div id="results-section" class="row mb-4" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-vial me-2"></i>
+                            Étape 4: Saisie des Résultats d'Analyses
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="results-input" class="form-label">
+                                Entrez les résultats des analyses (format: nom_analyse=résultat, un par ligne):
+                            </label>
+                            <div class="position-relative">
+                                <textarea id="results-input" class="form-control" rows="6" 
+                                          placeholder="Commencez à taper le nom d'une analyse...&#10;Exemple:&#10;NFS=leucocytose&#10;CRP=85 mg/L&#10;Frottis sanguin=Plasmodium positif"></textarea>
+                                <div id="analyses-suggestions" class="suggestions-dropdown" style="display: none;">
+                                    <!-- Suggestions will appear here -->
+                                </div>
+                            </div>
+                            <small class="form-text text-muted">
+                                <i class="fas fa-lightbulb me-1"></i>
+                                Tapez au moins 2 caractères pour voir les suggestions d'analyses
+                            </small>
+                        </div>
+                        <button id="confirm-btn" class="btn btn-info">
+                            <i class="fas fa-check me-2"></i>Confirmer le Diagnostic
+                        </button>
+                        <div id="confirmation-result" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5: Final Report -->
+        <div id="report-section" class="row mb-4" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-file-medical-alt me-2"></i>
+                            Étape 5: Rapport de Diagnostic
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <button id="generate-report-btn" class="btn btn-dark">
+                                <i class="fas fa-file-alt me-2"></i>Générer le Rapport
+                            </button>
+                            <button id="print-report-btn" class="btn btn-outline-dark" style="display: none;">
+                                <i class="fas fa-print me-2"></i>Imprimer
+                            </button>
+                        </div>
+                        <div id="report-content">
+                            <!-- Report will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Chargement...</span>
+                </div>
+                <h5>Analyse en cours...</h5>
+                <p class="text-muted mb-0">Veuillez patienter pendant l'analyse des symptômes.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let selectedDisease = null;
+let symptomsCache = [];
+let analysesCache = [];
+
+$(document).ready(function() {
+    // Initialiser le chargement du modèle
+    initializeModel();
+    
+    // Event listeners
+    $('#analyze-btn').click(analyzeSymptoms);
+    $('#analyze-fast-btn').click(analyzeSymptomsUltraFast);
+    $('#clear-symptoms').click(clearSymptoms);
+    $('#confirm-btn').click(confirmDiagnosis);
+    $('#generate-report-btn').click(generateReport);
+    $('#print-report-btn').click(printReport);
+    $('#get-complementary-exams-btn').click(getComplementaryExaminations);
+    $('#toggle-exam-view-btn').click(toggleExamView);
+    
+    // Initialiser l'autocomplétion
+    initializeAutocomplete();
+});
+
+function initializeAutocomplete() {
+    // Autocomplétion pour les symptômes
+    setupAutocomplete('#symptoms-input', '#symptoms-suggestions', 'symptoms');
+    
+    // Autocomplétion pour les analyses
+    setupAutocomplete('#results-input', '#analyses-suggestions', 'analyses');
+}
+
+function setupAutocomplete(inputSelector, suggestionsSelector, type) {
+    const $input = $(inputSelector);
+    const $suggestions = $(suggestionsSelector);
+    let currentTimeout = null;
+    let currentLine = '';
+    let cursorPosition = 0;
+    
+    $input.on('input keyup', function(e) {
+        cursorPosition = this.selectionStart;
+        const text = $(this).val();
+        const lines = text.substring(0, cursorPosition).split('\n');
+        currentLine = lines[lines.length - 1].trim();
+        
+        // Pour les analyses, extraire seulement la partie avant le '='
+        if (type === 'analyses' && currentLine.includes('=')) {
+            currentLine = currentLine.split('=')[0].trim();
+        }
+        
+        // Effacer le timeout précédent
+        if (currentTimeout) {
+            clearTimeout(currentTimeout);
+        }
+        
+        // Masquer les suggestions si la ligne est trop courte
+        if (currentLine.length < 2) {
+            $suggestions.hide();
+            return;
+        }
+        
+        // Délai pour éviter trop de requêtes
+        currentTimeout = setTimeout(() => {
+            searchSuggestions(currentLine, $suggestions, type, inputSelector);
+        }, 300);
+    });
+    
+    // Masquer les suggestions quand on clique ailleurs
+    $(document).on('click', function(e) {
+        if (!$(e.target).closest(inputSelector + ', ' + suggestionsSelector).length) {
+            $suggestions.hide();
+        }
+    });
+    
+    // Gérer les touches fléchées et Entrée
+    $input.on('keydown', function(e) {
+        const $activeSuggestion = $suggestions.find('.suggestion-item.active');
+        
+        if ($suggestions.is(':visible')) {
+            switch(e.keyCode) {
+                case 38: // Flèche haut
+                    e.preventDefault();
+                    navigateSuggestions($suggestions, 'up');
+                    break;
+                case 40: // Flèche bas
+                    e.preventDefault();
+                    navigateSuggestions($suggestions, 'down');
+                    break;
+                case 13: // Entrée
+                    if ($activeSuggestion.length) {
+                        e.preventDefault();
+                        selectSuggestion($activeSuggestion.text(), inputSelector, type);
+                        $suggestions.hide();
+                    }
+                    break;
+                case 27: // Échap
+                    $suggestions.hide();
+                    break;
+            }
+        }
+    });
+}
+
+function searchSuggestions(query, $suggestions, type, inputSelector) {
+    const endpoint = type === 'symptoms' ? '/api/symptoms/search' : '/api/analyses/search';
+    
+    $.get(endpoint, { q: query })
+        .done(function(data) {
+            displaySuggestions(data.suggestions, $suggestions, inputSelector, type);
+        })
+        .fail(function() {
+            $suggestions.hide();
+        });
+}
+
+function displaySuggestions(suggestions, $suggestions, inputSelector, type) {
+    if (suggestions.length === 0) {
+        $suggestions.hide();
+        return;
+    }
+    
+    let html = '<div class="suggestions-list">';
+    suggestions.forEach((suggestion, index) => {
+        const isActive = index === 0 ? 'active' : '';
+        
+        // Déterminer le type de suggestion pour les analyses
+        let iconClass = type === 'symptoms' ? 'fa-thermometer-half' : 'fa-vial';
+        let suggestionClass = '';
+        let displayText = suggestion;
+        
+        if (type === 'analyses') {
+            if (suggestion.includes('=')) {
+                // Analyse avec résultat
+                iconClass = 'fa-flask';
+                suggestionClass = 'analysis-with-result';
+                const parts = suggestion.split('=');
+                displayText = `<strong>${parts[0]}</strong> = <em>${parts[1]}</em>`;
+            } else {
+                // Analyse seule
+                iconClass = 'fa-vial';
+                suggestionClass = 'analysis-only';
+            }
+        }
+        
+        html += `<div class="suggestion-item ${isActive} ${suggestionClass}" data-value="${suggestion}">
+            <i class="fas ${iconClass} me-2 text-primary"></i>
+            <span>${displayText}</span>
+        </div>`;
+    });
+    html += '</div>';
+    
+    $suggestions.html(html).show();
+    
+    // Event listener pour les clics sur les suggestions
+    $suggestions.find('.suggestion-item').on('click', function() {
+        const value = $(this).data('value');
+        selectSuggestion(value, inputSelector, type);
+        $suggestions.hide();
+    });
+    
+    // Event listener pour le survol
+    $suggestions.find('.suggestion-item').on('mouseenter', function() {
+        $suggestions.find('.suggestion-item').removeClass('active');
+        $(this).addClass('active');
+    });
+}
+
+function navigateSuggestions($suggestions, direction) {
+    const $items = $suggestions.find('.suggestion-item');
+    const $active = $items.filter('.active');
+    
+    if ($active.length === 0) {
+        $items.first().addClass('active');
+        return;
+    }
+    
+    $active.removeClass('active');
+    
+    if (direction === 'up') {
+        const $prev = $active.prev('.suggestion-item');
+        if ($prev.length) {
+            $prev.addClass('active');
+        } else {
+            $items.last().addClass('active');
+        }
+    } else {
+        const $next = $active.next('.suggestion-item');
+        if ($next.length) {
+            $next.addClass('active');
+        } else {
+            $items.first().addClass('active');
+        }
+    }
+}
+
+function selectSuggestion(value, inputSelector, type) {
+    const $input = $(inputSelector);
+    const cursorPos = $input[0].selectionStart;
+    const text = $input.val();
+    const lines = text.substring(0, cursorPos).split('\n');
+    const currentLineIndex = lines.length - 1;
+    const currentLine = lines[currentLineIndex];
+    
+    // Remplacer la ligne courante
+    const allLines = text.split('\n');
+    
+    if (type === 'analyses') {
+        // Si la suggestion contient déjà un résultat (avec =)
+        if (value.includes('=')) {
+            allLines[currentLineIndex] = value;
+        } else {
+            // Pour les analyses sans résultat, ajouter le '=' si pas présent
+            const existingResult = currentLine.includes('=') ? currentLine.split('=')[1] : '';
+            allLines[currentLineIndex] = value + '=' + existingResult;
+        }
+    } else {
+        // Pour les symptômes, remplacer simplement
+        allLines[currentLineIndex] = value;
+    }
+    
+    $input.val(allLines.join('\n'));
+    
+    // Repositionner le curseur
+    let newCursorPos;
+    if (type === 'analyses' && !value.includes('=')) {
+        // Positionner le curseur après le '=' pour permettre la saisie du résultat
+        newCursorPos = allLines.slice(0, currentLineIndex).join('\n').length + 
+                      (currentLineIndex > 0 ? 1 : 0) + value.length + 1;
+    } else {
+        newCursorPos = allLines.slice(0, currentLineIndex + 1).join('\n').length;
+    }
+    
+    $input[0].setSelectionRange(newCursorPos, newCursorPos);
+    $input.focus();
+}
+
+function initializeModel() {
+    // Démarrer le chargement du modèle
+    $.post('/api/load_model')
+        .done(function() {
+            checkModelStatus();
+        })
+        .fail(function() {
+            showError('Erreur lors du démarrage du chargement du modèle');
+        });
+}
+
+function checkModelStatus() {
+    $.get('/api/model_status')
+        .done(function(data) {
+            if (data.error) {
+                $('#model-status').removeClass('bg-secondary').addClass('bg-danger')
+                    .html('<i class="fas fa-times me-1"></i>Erreur de chargement');
+                $('#loading-text').text('Erreur lors du chargement du modèle');
+            } else if (data.loaded) {
+                $('#model-status').removeClass('bg-secondary').addClass('bg-success')
+                    .html('<i class="fas fa-check me-1"></i>Modèle prêt');
+                $('#loading-section').hide();
+                $('#diagnostic-interface').show();
+            } else {
+                $('#loading-progress').css('width', data.progress + '%');
+                $('#loading-text').text(`Chargement en cours... ${data.progress}%`);
+                setTimeout(checkModelStatus, 1000);
+            }
+        })
+        .fail(function() {
+            setTimeout(checkModelStatus, 2000);
+        });
+}
+
+function analyzeSymptoms() {
+    const symptoms = $('#symptoms-input').val().trim();
+    
+    if (!symptoms) {
+        showError('Veuillez saisir au moins un symptôme');
+        return;
+    }
+    
+    const symptomsList = symptoms.split('\n').filter(s => s.strip());
+    
+    // Afficher le modal de chargement avec compteur
+    showAnalysisModal();
+    
+    // Démarrer le chronomètre
+    const startTime = Date.now();
+    
+    $.ajax({
+        url: '/api/predict',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            symptoms: symptomsList,
+            fast_mode: true  // Activer le mode rapide par défaut
+        }),
+        success: function(data) {
+            const endTime = Date.now();
+            const clientTime = endTime - startTime;
+            
+            $('#loadingModal').modal('hide');
+            displayPredictions(data.predictions, data);
+            $('#predictions-section').show();
+            
+            // Afficher les statistiques de performance
+            showPerformanceStats(data, clientTime);
+        },
+        error: function(xhr) {
+            $('#loadingModal').modal('hide');
+            const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erreur inconnue';
+            showError('Erreur lors de l\'analyse: ' + error);
+        }
+    });
+}
+
+function showAnalysisModal() {
+    // Créer un modal personnalisé avec animation
+    const modalHtml = `
+        <div class="modal fade" id="analysisModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body text-center py-5">
+                        <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                            <span class="visually-hidden">Analyse...</span>
+                        </div>
+                        <h5>🧠 Analyse IA en cours...</h5>
+                        <p class="text-muted mb-3">Le système analyse les symptômes avec l'intelligence artificielle</p>
+                        <div class="progress mb-3">
+                            <div id="analysis-progress" class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <small id="analysis-status" class="text-muted">Vectorisation des symptômes...</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Supprimer l'ancien modal s'il existe
+    $('#analysisModal').remove();
+    $('body').append(modalHtml);
+    $('#analysisModal').modal('show');
+    
+    // Animation de la barre de progression
+    animateProgress();
+}
+
+function animateProgress() {
+    const steps = [
+        { progress: 20, text: "Préparation des données..." },
+        { progress: 40, text: "Vectorisation TF-IDF..." },
+        { progress: 60, text: "Classification ML..." },
+        { progress: 80, text: "Calcul des probabilités..." },
+        { progress: 95, text: "Finalisation..." }
+    ];
+    
+    let currentStep = 0;
+    
+    const interval = setInterval(() => {
+        if (currentStep < steps.length) {
+            const step = steps[currentStep];
+            $('#analysis-progress').css('width', step.progress + '%');
+            $('#analysis-status').text(step.text);
+            currentStep++;
+        } else {
+            clearInterval(interval);
+        }
+    }, 200);
+}
+
+function analyzeSymptomsUltraFast() {
+    const symptoms = $('#symptoms-input').val().trim();
+    
+    if (!symptoms) {
+        showError('Veuillez saisir au moins un symptôme');
+        return;
+    }
+    
+    const symptomsList = symptoms.split('\n').filter(s => s.trim());
+    
+    // Modal simplifié pour le mode ultra-rapide
+    showUltraFastModal();
+    
+    const startTime = Date.now();
+    
+    $.ajax({
+        url: '/api/predict/fast',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({symptoms: symptomsList}),
+        success: function(data) {
+            const endTime = Date.now();
+            const clientTime = endTime - startTime;
+            
+            $('#ultraFastModal').modal('hide');
+            displayPredictions(data.predictions, data);
+            $('#predictions-section').show();
+            
+            // Afficher les statistiques de performance
+            showPerformanceStats(data, clientTime);
+            
+            // Notification de succès
+            showNotification(`Analyse ultra-rapide terminée en ${clientTime}ms !`, 'success', 3000);
+        },
+        error: function(xhr) {
+            $('#ultraFastModal').modal('hide');
+            const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erreur inconnue';
+            showError('Erreur lors de l\'analyse rapide: ' + error);
+        }
+    });
+}
+
+function showUltraFastModal() {
+    const modalHtml = `
+        <div class="modal fade" id="ultraFastModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-sm modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body text-center py-4">
+                        <div class="spinner-border text-success mb-3" role="status">
+                            <span class="visually-hidden">Analyse rapide...</span>
+                        </div>
+                        <h6>⚡ Analyse Ultra-Rapide</h6>
+                        <p class="small text-muted mb-0">Mode optimisé activé</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    $('#ultraFastModal').remove();
+    $('body').append(modalHtml);
+    $('#ultraFastModal').modal('show');
+}
+
+function showNotification(message, type = 'info', duration = 5000) {
+    const alertClass = `alert-${type}`;
+    const iconClass = getIconForType(type);
+    
+    const notificationHtml = `
+        <div class="alert ${alertClass} alert-dismissible fade show notification-alert" 
+             role="alert" 
+             style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px; max-width: 400px;">
+            <i class="${iconClass} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    
+    $('body').append(notificationHtml);
+    
+    if (duration > 0) {
+        setTimeout(() => {
+            $('.notification-alert').fadeOut(function() {
+                $(this).remove();
+            });
+        }, duration);
+    }
+}
+
+function getIconForType(type) {
+    const icons = {
+        'success': 'fas fa-check-circle',
+        'warning': 'fas fa-exclamation-triangle',
+        'danger': 'fas fa-times-circle',
+        'info': 'fas fa-info-circle'
+    };
+    return icons[type] || icons['info'];
+}
+    const serverTime = data.prediction_time_ms || 0;
+    const cacheUsed = data.cache_used || false;
+    const fastMode = data.fast_mode || false;
+    
+    let performanceHtml = `
+        <div class="alert alert-info mt-3" id="performance-stats">
+            <h6><i class="fas fa-tachometer-alt me-2"></i>Statistiques de Performance</h6>
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <div class="performance-metric">
+                        <strong>${serverTime}ms</strong>
+                        <small class="d-block text-muted">Temps serveur</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="performance-metric">
+                        <strong>${clientTime}ms</strong>
+                        <small class="d-block text-muted">Temps total</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="performance-metric">
+                        <strong>${cacheUsed ? 'OUI' : 'NON'}</strong>
+                        <small class="d-block text-muted">Cache utilisé</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="performance-metric">
+                        <strong>${fastMode ? 'RAPIDE' : 'STANDARD'}</strong>
+                        <small class="d-block text-muted">Mode</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Supprimer les anciennes stats et ajouter les nouvelles
+    $('#performance-stats').remove();
+    $('#predictions-content').after(performanceHtml);
+    
+    // Animation d'apparition
+    $('#performance-stats').hide().fadeIn(500);
+    
+    // Auto-masquer après 10 secondes
+    setTimeout(() => {
+        $('#performance-stats').fadeOut(500);
+    }, 10000);
+
+
+function displayPredictions(predictions, performanceData) {
+    let html = '<div class="table-responsive"><table class="table table-hover">';
+    html += '<thead class="table-dark"><tr><th>Rang</th><th>Maladie</th><th>Probabilité</th><th>Action</th></tr></thead><tbody>';
+    
+    predictions.forEach((pred, index) => {
+        const percentage = (pred.probabilite * 100).toFixed(1);
+        html += `<tr>
+            <td><span class="badge bg-primary">${index + 1}</span></td>
+            <td><strong>${pred.maladie}</strong></td>
+            <td>
+                <div class="progress" style="height: 20px;">
+                    <div class="progress-bar" role="progressbar" style="width: ${percentage}%">
+                        ${percentage}%
+                    </div>
+                </div>
+            </td>
+            <td>
+                <button class="btn btn-sm btn-outline-primary select-disease-btn" 
+                        data-disease="${pred.maladie}">
+                    <i class="fas fa-arrow-right me-1"></i>Sélectionner
+                </button>
+            </td>
+        </tr>`;
+    });
+    
+    html += '</tbody></table></div>';
+    $('#predictions-content').html(html);
+    
+    // Event listener pour les boutons de sélection
+    $('.select-disease-btn').click(function() {
+        const disease = $(this).data('disease');
+        selectDisease(disease);
+    });
+    
+    // Afficher la section des examens complémentaires
+    $('#complementary-exams-section').show();
+}
+
+function getComplementaryExaminations() {
+    const symptoms = $('#symptoms-input').val().trim();
+    
+    if (!symptoms) {
+        showError('Veuillez d\'abord saisir des symptômes et effectuer une analyse');
+        return;
+    }
+    
+    const symptomsList = symptoms.split('\n').filter(s => s.trim());
+    
+    // Récupérer les maladies probables si disponibles
+    const diseases = [];
+    $('#predictions-content .select-disease-btn').each(function() {
+        const disease = $(this).data('disease');
+        const row = $(this).closest('tr');
+        const percentage = row.find('.progress-bar').text().trim();
+        diseases.push({
+            maladie: disease,
+            pourcentage: percentage
+        });
+    });
+    
+    // Afficher le modal de chargement
+    showExamLoadingModal();
+    
+    $.ajax({
+        url: '/api/complementary_exams',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            symptoms: symptomsList,
+            diseases: diseases.slice(0, 5), // Prendre les 5 premières
+            exclude_basic: false
+        }),
+        success: function(data) {
+            $('#examLoadingModal').modal('hide');
+            displayComplementaryExaminations(data);
+            $('#exam-tabs').show();
+            $('#toggle-exam-view-btn').show();
+            
+            // Notification de succès
+            showNotification(`${Object.keys(data.examinations_by_category).length} catégories d'examens suggérées !`, 'success', 3000);
+        },
+        error: function(xhr) {
+            $('#examLoadingModal').modal('hide');
+            const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erreur inconnue';
+            showError('Erreur lors de la suggestion d\'examens: ' + error);
+        }
+    });
+}
+
+function showExamLoadingModal() {
+    const modalHtml = `
+        <div class="modal fade" id="examLoadingModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body text-center py-4">
+                        <div class="spinner-border text-info mb-3" role="status" style="width: 3rem; height: 3rem;">
+                            <span class="visually-hidden">Analyse...</span>
+                        </div>
+                        <h5>🔬 Analyse des Examens Complémentaires</h5>
+                        <p class="text-muted mb-3">Suggestion d'examens basée sur les symptômes et maladies probables</p>
+                        <div class="progress mb-3">
+                            <div id="exam-progress" class="progress-bar progress-bar-striped progress-bar-animated bg-info" 
+                                 role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <small id="exam-status" class="text-muted">Analyse des symptômes...</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    $('#examLoadingModal').remove();
+    $('body').append(modalHtml);
+    $('#examLoadingModal').modal('show');
+    
+    // Animation de progression
+    animateExamProgress();
+}
+
+function animateExamProgress() {
+    const steps = [
+        { progress: 25, text: "Analyse des symptômes..." },
+        { progress: 50, text: "Corrélation avec les maladies..." },
+        { progress: 75, text: "Sélection des examens..." },
+        { progress: 100, text: "Finalisation..." }
+    ];
+    
+    let currentStep = 0;
+    
+    const interval = setInterval(() => {
+        if (currentStep < steps.length) {
+            const step = steps[currentStep];
+            $('#exam-progress').css('width', step.progress + '%');
+            $('#exam-status').text(step.text);
+            currentStep++;
+        } else {
+            clearInterval(interval);
+        }
+    }, 300);
+}
+
+function displayComplementaryExaminations(data) {
+    // Affichage par catégorie
+    displayExamsByCategory(data.examinations_by_category);
+    
+    // Affichage par priorité
+    displayExamsByPriority(data.examinations_by_priority);
+}
+
+function displayExamsByCategory(examsByCategory) {
+    let html = '';
+    
+    if (Object.keys(examsByCategory).length === 0) {
+        html = '<div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>Aucun examen complémentaire suggéré pour ces symptômes.</div>';
+    } else {
+        Object.entries(examsByCategory).forEach(([category, exams]) => {
+            const categoryIcon = getCategoryIcon(category);
+            const categoryColor = getCategoryColor(category);
+            
+            html += `
+                <div class="card mb-3">
+                    <div class="card-header ${categoryColor}">
+                        <h6 class="mb-0">
+                            <i class="fas ${categoryIcon} me-2"></i>
+                            ${category}
+                            <span class="badge bg-light text-dark ms-2">${exams.length}</span>
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+            `;
+            
+            exams.forEach((exam, index) => {
+                html += `
+                    <div class="col-md-6 mb-2">
+                        <div class="exam-item p-2 border rounded">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="exam-name">${exam}</span>
+                                <button class="btn btn-sm btn-outline-info exam-details-btn" 
+                                        data-exam="${exam}" title="Détails de l'examen">
+                                    <i class="fas fa-info-circle"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+    
+    $('#exams-by-category').html(html);
+    
+    // Event listeners pour les détails des examens
+    $('.exam-details-btn').click(function() {
+        const examName = $(this).data('exam');
+        showExamDetails(examName);
+    });
+}
+
+function displayExamsByPriority(examsByPriority) {
+    let html = '';
+    
+    Object.entries(examsByPriority).forEach(([priority, exams]) => {
+        if (exams.length > 0) {
+            const priorityIcon = getPriorityIcon(priority);
+            const priorityColor = getPriorityColor(priority);
+            
+            html += `
+                <div class="alert ${priorityColor} mb-3">
+                    <h6>
+                        <i class="fas ${priorityIcon} me-2"></i>
+                        ${priority}
+                        <span class="badge bg-white text-dark ms-2">${exams.length}</span>
+                    </h6>
+                    <ul class="mb-0 mt-2">
+            `;
+            
+            exams.forEach(exam => {
+                html += `<li>${exam}</li>`;
+            });
+            
+            html += `
+                    </ul>
+                </div>
+            `;
+        }
+    });
+    
+    if (html === '') {
+        html = '<div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>Aucune priorité spécifique définie.</div>';
+    }
+    
+    $('#exams-by-priority').html(html);
+}
+
+function getCategoryIcon(category) {
+    const icons = {
+        'Examens biologiques de base': 'fa-vial',
+        'Examens cardiovasculaires': 'fa-heartbeat',
+        'Examens neurologiques': 'fa-brain',
+        'Examens digestifs': 'fa-stomach',
+        'Examens respiratoires': 'fa-lungs',
+        'Examens infectieux': 'fa-virus',
+        'Examens endocriniens': 'fa-dna',
+        'Examens spécialisés': 'fa-microscope'
+    };
+    return icons[category] || 'fa-stethoscope';
+}
+
+function getCategoryColor(category) {
+    const colors = {
+        'Examens biologiques de base': 'bg-primary text-white',
+        'Examens cardiovasculaires': 'bg-danger text-white',
+        'Examens neurologiques': 'bg-info text-white',
+        'Examens digestifs': 'bg-warning text-dark',
+        'Examens respiratoires': 'bg-success text-white',
+        'Examens infectieux': 'bg-secondary text-white',
+        'Examens endocriniens': 'bg-dark text-white',
+        'Examens spécialisés': 'bg-purple text-white'
+    };
+    return colors[category] || 'bg-light text-dark';
+}
+
+function getPriorityIcon(priority) {
+    if (priority.includes('Urgent')) return 'fa-exclamation-triangle';
+    if (priority.includes('Important')) return 'fa-exclamation-circle';
+    return 'fa-clock';
+}
+
+function getPriorityColor(priority) {
+    if (priority.includes('Urgent')) return 'alert-danger';
+    if (priority.includes('Important')) return 'alert-warning';
+    return 'alert-info';
+}
+
+function showExamDetails(examName) {
+    // Afficher les détails de l'examen dans un modal
+    const modalHtml = `
+        <div class="modal fade" id="examDetailsModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Détails de l'examen
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="text-center py-3">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Chargement...</span>
+                            </div>
+                            <p class="mt-2">Chargement des détails...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    $('#examDetailsModal').remove();
+    $('body').append(modalHtml);
+    $('#examDetailsModal').modal('show');
+    
+    // Charger les détails
+    $.get(`/api/examination_details/${encodeURIComponent(examName)}`)
+        .done(function(data) {
+            const detailsHtml = `
+                <h5>${data.nom_complet}</h5>
+                <p class="text-muted">${data.description}</p>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-list me-2"></i>Indications</h6>
+                        <ul>
+                            ${data.indications.map(indication => `<li>${indication}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-clock me-2"></i>Informations pratiques</h6>
+                        <p><strong>Préparation:</strong> ${data.preparation}</p>
+                        <p><strong>Durée:</strong> ${data.duree}</p>
+                        <p><strong>Coût approximatif:</strong> ${data.cout_approximatif}</p>
+                    </div>
+                </div>
+            `;
+            
+            $('#examDetailsModal .modal-body').html(detailsHtml);
+        })
+        .fail(function() {
+            $('#examDetailsModal .modal-body').html(`
+                <div class="alert alert-warning">
+                    <h5>${examName}</h5>
+                    <p>Détails non disponibles pour cet examen. Consultez votre médecin pour plus d'informations.</p>
+                </div>
+            `);
+        });
+}
+
+function toggleExamView() {
+    // Basculer entre les onglets
+    const activeTab = $('#exam-tabs .nav-link.active').attr('id');
+    
+    if (activeTab === 'category-tab') {
+        $('#priority-tab').tab('show');
+    } else {
+        $('#category-tab').tab('show');
+    }
+}
+
+function displayPredictions(predictions) {
+    let html = '<div class="table-responsive"><table class="table table-hover">';
+    html += '<thead class="table-dark"><tr><th>Rang</th><th>Maladie</th><th>Probabilité</th><th>Action</th></tr></thead><tbody>';
+    
+    predictions.forEach((pred, index) => {
+        const percentage = (pred.probabilite * 100).toFixed(1);
+        html += `<tr>
+            <td><span class="badge bg-primary">${index + 1}</span></td>
+            <td><strong>${pred.maladie}</strong></td>
+            <td>
+                <div class="progress" style="height: 20px;">
+                    <div class="progress-bar" role="progressbar" style="width: ${percentage}%">
+                        ${percentage}%
+                    </div>
+                </div>
+            </td>
+            <td>
+                <button class="btn btn-sm btn-outline-primary select-disease-btn" 
+                        data-disease="${pred.maladie}">
+                    <i class="fas fa-arrow-right me-1"></i>Sélectionner
+                </button>
+            </td>
+        </tr>`;
+    });
+    
+    html += '</tbody></table></div>';
+    $('#predictions-content').html(html);
+    
+    // Event listener pour les boutons de sélection
+    $('.select-disease-btn').click(function() {
+        const disease = $(this).data('disease');
+        selectDisease(disease);
+    });
+}
+
+function selectDisease(disease) {
+    selectedDisease = disease;
+    
+    // Mettre à jour l'interface
+    $('.select-disease-btn').removeClass('btn-primary').addClass('btn-outline-primary')
+        .html('<i class="fas fa-arrow-right me-1"></i>Sélectionner');
+    
+    $(`[data-disease="${disease}"]`).removeClass('btn-outline-primary').addClass('btn-primary')
+        .html('<i class="fas fa-check me-1"></i>Sélectionné');
+    
+    // Charger les analyses recommandées
+    loadAnalyses(disease);
+}
+
+function loadAnalyses(disease) {
+    $.get(`/api/analyses/${encodeURIComponent(disease)}`)
+        .done(function(data) {
+            displayAnalyses(data);
+            $('#analyses-section').show();
+            $('#results-section').show();
+        })
+        .fail(function(xhr) {
+            const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erreur inconnue';
+            showError('Erreur lors du chargement des analyses: ' + error);
+        });
+}
+
+function displayAnalyses(data) {
+    let html = `
+        <div class="row">
+            <div class="col-md-6">
+                <h6><i class="fas fa-flask me-2"></i>Analyses Recommandées:</h6>
+                <div class="alert alert-info">
+                    ${data.analyses}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h6><i class="fas fa-chart-line me-2"></i>Résultats Attendus:</h6>
+                <div class="alert alert-warning">
+                    ${data.resultats_attendus}
+                </div>
+            </div>
+        </div>
+    `;
+    $('#analyses-content').html(html);
+}
+
+function confirmDiagnosis() {
+    if (!selectedDisease) {
+        showError('Veuillez d\'abord sélectionner une maladie');
+        return;
+    }
+    
+    const resultsText = $('#results-input').val().trim();
+    if (!resultsText) {
+        showError('Veuillez saisir les résultats d\'analyses');
+        return;
+    }
+    
+    // Parser les résultats
+    const results = {};
+    resultsText.split('\n').forEach(line => {
+        if (line.includes('=')) {
+            const [key, value] = line.split('=', 2);
+            results[key.trim()] = value.trim();
+        }
+    });
+    
+    $.ajax({
+        url: '/api/confirm',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            disease_name: selectedDisease,
+            analysis_results: results
+        }),
+        success: function(data) {
+            displayConfirmation(data);
+            $('#report-section').show();
+        },
+        error: function(xhr) {
+            const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erreur inconnue';
+            showError('Erreur lors de la confirmation: ' + error);
+        }
+    });
+}
+
+function displayConfirmation(data) {
+    const isConfirmed = data.confirmation;
+    const confidence = data.pourcentage_confiance;
+    
+    let html = `
+        <div class="alert ${isConfirmed ? 'alert-success' : 'alert-warning'}">
+            <h6>
+                <i class="fas ${isConfirmed ? 'fa-check-circle' : 'fa-exclamation-triangle'} me-2"></i>
+                Résultat de la Confirmation
+            </h6>
+            <p class="mb-0">
+                <strong>Diagnostic ${isConfirmed ? 'CONFIRMÉ' : 'NON CONFIRMÉ'}</strong><br>
+                Score de confiance: ${confidence}
+            </p>
+        </div>
+    `;
+    
+    $('#confirmation-result').html(html);
+}
+
+function generateReport() {
+    $.ajax({
+        url: '/api/report',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({}),
+        success: function(data) {
+            displayReport(data.report);
+            $('#print-report-btn').show();
+        },
+        error: function(xhr) {
+            const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erreur inconnue';
+            showError('Erreur lors de la génération du rapport: ' + error);
+        }
+    });
+}
+
+function displayReport(report) {
+    const formattedReport = report.replace(/\n/g, '<br>');
+    $('#report-content').html(`<pre class="bg-light p-3 rounded">${formattedReport}</pre>`);
+}
+
+function printReport() {
+    const reportContent = $('#report-content').html();
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+        <html>
+            <head>
+                <title>Rapport de Diagnostic</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    pre { white-space: pre-wrap; }
+                </style>
+            </head>
+            <body>
+                ${reportContent}
+            </body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+}
+
+function clearSymptoms() {
+    $('#symptoms-input').val('');
+    $('#predictions-section').hide();
+    $('#analyses-section').hide();
+    $('#complementary-exams-section').hide();
+    $('#results-section').hide();
+    $('#report-section').hide();
+    $('#exam-tabs').hide();
+    $('#toggle-exam-view-btn').hide();
+    selectedDisease = null;
+}
+
+function showError(message) {
+    const alertHtml = `
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    // Ajouter l'alerte en haut de la page
+    $('.container').prepend(alertHtml);
+    
+    // Auto-remove après 5 secondes
+    setTimeout(() => {
+        $('.alert-danger').fadeOut();
+    }, 5000);
+}
+</script>
+{% endblock %}
